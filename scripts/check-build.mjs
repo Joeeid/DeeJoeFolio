@@ -113,4 +113,13 @@ for (const [, disallowed] of robots.matchAll(/^Disallow:\s*(\S+)/gm)) {
   assert.ok(!paths.some(path => path.startsWith(disallowed)), `Public route blocked by ${disallowed}`);
 }
 assert.equal((await readFile(resolve(root, 'CNAME'), 'utf8')).trim(), 'www.deejoelb.com');
-console.log('Static SEO, route, metadata, asset and anchor checks passed.');
+
+// A static route must never preload or render an optional vendor. Links remain
+// valid fallbacks, and application JavaScript gates widgets after hydration.
+for (const file of [...paths.map(path => path === "/" ? "index.html" : path.slice(1) + "index.html"), "404.html", "ar/404.html"]) {
+  const html = await readFile(resolve(root, file), "utf8");
+  assert.doesNotMatch(html, /<(?:script|iframe|img|link)\b[^>]*(?:src|href)=["']https?:\/\/[^"']*(?:googletagmanager|google-analytics|doubleclick|elfsight|widget\.anghami)/i, "Optional vendor in static HTML: " + file);
+  assert.doesNotMatch(html, /class="elfsight-app-/i, "Elfsight mount exists before permission: " + file);
+}
+
+console.log('Static SEO, route, metadata, asset, anchor and pre-consent vendor checks passed.');

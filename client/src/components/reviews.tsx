@@ -1,3 +1,5 @@
+import { openConsentSettings, useConsent } from "@/components/consent-settings";
+import { getConsent } from "@/lib/consent";
 import { uiText } from "@/content/ui-ar";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -49,6 +51,7 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 	const [status, setStatus] = useState<"loading" | "ready" | "failed">(
 		"loading",
 	);
+	const allowed = useConsent()?.embeds === true;
 	const section = useRef<HTMLElement>(null);
 	const widget = useRef<HTMLDivElement>(null);
 
@@ -67,6 +70,7 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 	}
 
 	useEffect(() => {
+		if (!allowed) return;
 		let cancelled = false;
 		let started = false;
 		let script: HTMLScriptElement | null = null;
@@ -98,7 +102,7 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 				attributeFilter: ["href", "style"],
 			});
 		function load() {
-			if (started) return;
+			if (cancelled || started || !getConsent()?.embeds) return;
 			started = true;
 			trackIntent("reviews_open", "google_reviews_auto");
 			timeout = setTimeout(onError, 15000);
@@ -137,7 +141,7 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 			creditObserver.disconnect();
 			script?.removeEventListener("error", onError);
 		};
-	}, []);
+	}, [allowed]);
 
 	return (
 		<section ref={section} id="reviews" className="reviews-section">
@@ -158,9 +162,10 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 						{t("shared a celebration with DeeJoe.")}
 					</p>
 				</div>
-				<div className="reviews-panel" data-status={status}>
-					{status === "loading" && <ReviewsSkeleton language={language} />}
-					<div
+				<div className="reviews-panel" data-status={allowed ? status : "blocked"}>
+					{!allowed && <div className="consent-placeholder"><p>{language === "ar" ? "فعّل المحتوى المضمّن لعرض تقييمات Google عبر Elfsight." : "Allow embedded content to display Google reviews via Elfsight."}</p><button type="button" className="privacy-link" onClick={openConsentSettings}>{language === "ar" ? "إعدادات الخصوصية" : "Privacy settings"}</button></div>}
+					{allowed && status === "loading" && <ReviewsSkeleton language={language} />}
+					{allowed && <div
 						ref={widget}
 						className="reviews-widget"
 						aria-label={t("Google reviews")}
@@ -168,7 +173,7 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 						aria-hidden={status !== "ready"}
 					>
 						<div className={`elfsight-app-${site.reviewsWidget}`} />
-					</div>
+					</div>}
 				</div>
 				<noscript>
 					<style>{".reviews-panel { display: none; }"}</style>
@@ -176,7 +181,7 @@ export function Reviews({ language = "en" }: { language?: Language }) {
 						{t("Read the reviews using the Google link below.")}
 					</p>
 				</noscript>
-				{status === "failed" && (
+				{allowed && status === "failed" && (
 					<p role="status" className="provider-note">
 						{t("The reviews couldn't load. You can still find them on Google.")}
 					</p>
