@@ -1532,3 +1532,40 @@ html[lang="ar"] .portrait-label > span:first-child { font-family: "DeeJoe Brand"
   .language-switch { gap: 4px; }
   .language-switch a { padding-inline: 2px; }
 }
+
+/* First-party privacy controls; equally accessible acceptance/refusal. */
+.privacy-link { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+.consent-panel {
+  position: fixed;
+  z-index: 60;
+  inset-inline-end: 16px;
+  bottom: 16px;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 8px 36px #0009;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.consent-panel h2 { font-size: 1.25rem; margin: 0 0 8px; letter-spacing: normal; }
+.consent-panel p { color: var(--muted-foreground); margin: 0 0 12px; font-size: inherit; }
+.consent-panel fieldset { display: grid; gap: 10px; margin: 12px 0; padding: 0; border: 0; }
+.consent-option { display: flex; align-items: start; gap: 10px; cursor: pointer; }
+.consent-option input { accent-color: var(--primary); width: 18px; height: 18px; flex: none; margin-top: 3px; }
+.consent-option strong, .consent-option small { display: block; }
+.consent-option small, .consent-panel .consent-note { color: var(--muted-foreground); font-size: .78rem; }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.consent-actions button { flex: 1 1 auto; border: 1px solid var(--muted-foreground); border-radius: 5px; padding: 9px 12px; color: var(--foreground); font-weight: 600; }
+.consent-actions button:hover { background: var(--accent); }
+.privacy-link:focus-visible, .consent-actions button:focus-visible, .consent-option input:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.consent-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 156px; background: var(--card); padding: 24px; text-align: center; }
+.music-player-panel[data-status="blocked"] { min-height: 156px; }
+@media (max-width: 767px) {
+  .consent-panel { bottom: 80px; max-height: calc(100dvh - 96px); }
+  .footer-bottom { flex-wrap: wrap; }
+}

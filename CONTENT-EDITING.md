@@ -40,7 +40,7 @@ This delivery is local only. Nothing was deployed. The existing GitHub Pages wor
 
 Canonical URLs use `https://www.deejoelb.com`. Existing social images and the Search Console verification tag are preserved. After a future release, submit the generated sitemap in Search Console and monitor indexing and real contact enquiries. Metadata improvements do not guarantee a search position.
 
-Google Analytics and Google Ads share one loader and run only on the production domain. `contact_intent` records the contact method; it does not include form contents or count a confirmed booking. `music_open` and `reviews_open` record those actions. Review conversion definitions in your analytics account after deployment if you want these intent events counted as conversions.
+Google Analytics and Google Ads share a consent-gated loader and run only on the production domain. The English/Arabic privacy panel provides separate permissions for analytics, advertising measurement, and external embeds; a footer control allows withdrawal. The existing `contact_intent` signal records the method, not form contents or a confirmed booking. `music_open` and `reviews_open` go to Google Analytics only with analytics consent. Read [CONSENT-VERIFICATION.md](CONSENT-VERIFICATION.md) for consent regression and release checks, including Google account configuration and live crawler verification.
 
 ## Dependency maintenance
 

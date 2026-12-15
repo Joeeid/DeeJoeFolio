@@ -1,3 +1,5 @@
+import { openConsentSettings, useConsent } from "@/components/consent-settings";
+import { getConsent } from "@/lib/consent";
 import { uiText } from "@/content/ui-ar";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -27,15 +29,17 @@ function MusicSkeleton({ language = "en" }: { language?: Language }) {
 
 export function Music({ language = "en" }: { language?: Language }) {
 	const t = uiText(language);
+	const allowed = useConsent()?.embeds === true;
 	const section = useRef<HTMLElement>(null);
 	const [attempt, setAttempt] = useState(0);
 	const [status, setStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle");
 
 	useEffect(() => {
+		if (!allowed) return;
 		// Match the reviews section: start loading 400px before it enters view.
 		const observer = "IntersectionObserver" in window
 			? new IntersectionObserver((entries) => {
-				if (entries.some(entry => entry.isIntersecting)) {
+				if (getConsent()?.embeds && entries.some(entry => entry.isIntersecting)) {
 					setStatus("loading");
 					observer?.disconnect();
 				}
@@ -44,15 +48,16 @@ export function Music({ language = "en" }: { language?: Language }) {
 		if (observer && section.current) observer.observe(section.current);
 		else setStatus("loading");
 		return () => observer?.disconnect();
-	}, []);
+	}, [allowed]);
 
 	useEffect(() => {
-		if (status !== "loading") return;
+		if (!allowed || status !== "loading") return;
 		const timeout = setTimeout(() => setStatus("failed"), 30000);
 		return () => clearTimeout(timeout);
-	}, [status, attempt]);
+	}, [allowed, status, attempt]);
 
 	function retryPlayer() {
+		if (!getConsent()?.embeds) return;
 		setAttempt((current) => current + 1);
 		setStatus("loading");
 	}
@@ -83,9 +88,10 @@ export function Music({ language = "en" }: { language?: Language }) {
 					</a>
 				</div>
 				<div className="music-player">
-					<div className="music-player-panel" data-status={status} aria-busy={status === "loading"}>
-						{(status === "idle" || status === "loading") && <MusicSkeleton language={language} />}
-						{status !== "idle" && (
+					<div className="music-player-panel" data-status={allowed ? status : "blocked"} aria-busy={allowed && status === "loading"}>
+						{!allowed && <div className="consent-placeholder"><p>{language === "ar" ? "فعّل المحتوى المضمّن لعرض مشغّل Anghami." : "Allow embedded content to display the Anghami player."}</p><button type="button" className="privacy-link" onClick={openConsentSettings}>{language === "ar" ? "إعدادات الخصوصية" : "Privacy settings"}</button></div>}
+						{allowed && (status === "idle" || status === "loading") && <MusicSkeleton language={language} />}
+						{allowed && status !== "idle" && (
 							<iframe
 								key={attempt}
 								title={site.featuredMix.title + (language === "ar" ? " على Anghami" : " on Anghami")}
@@ -101,17 +107,17 @@ export function Music({ language = "en" }: { language?: Language }) {
 							/>
 						)}
 					</div>
-					{status === "failed" && (
+					{allowed && status === "failed" && (
 						<p className="provider-note" role="status">
 							{t("The player is taking too long to load. Try reloading it or listen directly on Anghami.")}
 						</p>
 					)}
 					<noscript><style>{".music-player-panel { display: none; }"}</style></noscript>
 					<p className="provider-note">
-						{t("Player not working?")}{" "}
+						{allowed && <>{t("Player not working?")}{" "}
 						<button type="button" onClick={retryPlayer}>
 							{t("Reload player")}
-						</button>{language === "ar" ? " أو " : " or "}
+						</button>{language === "ar" ? " أو " : " or "}</>}
 						<a
 							href={site.featuredMix.url}
 							target="_blank"

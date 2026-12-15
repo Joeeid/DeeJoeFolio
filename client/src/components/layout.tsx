@@ -1,3 +1,4 @@
+import { ConsentSettings } from "@/components/consent-settings";
 import { uiText } from "@/content/ui-ar";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -144,6 +145,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				</nav>
 				<div className="footer-bottom">
 					<span>© DeeJoe</span>
+					<ConsentSettings language={page.language} />
 					<span>{t("BASED IN LEBANON. MUSIC WITHOUT BORDERS.")}</span>
 				</div>
 			</footer>
